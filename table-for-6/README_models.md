@@ -6,7 +6,7 @@ This folder holds the optimization models, the experiments and the IEOR 240 repo
 
 ## Layout
 
-- `t6/data.py`: synthetic Bay Area instance generator (users, venues, slots, p, c, q, d, tau)
+- `t6/data.py`: Bay Area instance generator calibrated to real data (users, venues, slots, p, c, q, d, tau); sources in `t6/calib.py` and `docs/DATA_SOURCES.md`
 - `t6/solve.py`: Random, Greedy, Model A (compact MILP, PuLP + HiGHS), Model B (column generation in HiGHS:
   restricted master, heuristic and exact pricing, weak-duality bound, pool enrichment, diving)
 - `experiments/run.py`: experiments e1 to e5 and the demo; results go to `experiments/results/`

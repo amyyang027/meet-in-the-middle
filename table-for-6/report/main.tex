@@ -29,7 +29,8 @@
 
 \title{\vspace{-1.2cm}\textbf{Table for 6}\\[2pt]
 \large Seating strangers across the Bay with integer programming and column generation}
-\author{IEOR 240, Fall 2026 \quad\textbullet\quad [Group member names]\\
+\author{Amy Yang \small\href{mailto:amyyang027@berkeley.edu}{\texttt{amyyang027@berkeley.edu}} \normalsize\quad\textbullet\quad Chenxi Gao \small\href{mailto:chenxi_gao@berkeley.edu}{\texttt{chenxi\_gao@berkeley.edu}} \normalsize\quad\textbullet\quad Lu Liu \small\href{mailto:lu_liu@berkeley.edu}{\texttt{lu\_liu@berkeley.edu}}\\
+\small IEOR 240, Fall 2026\\
 \small Video: \href{https://example.com}{[video link]} \quad\textbullet\quad Code: \href{https://github.com/amyyang027/meet-in-the-middle/tree/claude/project-thread-34l67c/table-for-6}{\texttt{github.com/amyyang027/meet-in-the-middle}} \quad\textbullet\quad Demo: \href{https://tablefor6.streamlit.app}{\texttt{tablefor6.streamlit.app}}}
 \date{}
 
@@ -48,7 +49,7 @@ Behind that pitch is a real optimization problem. A good table needs three thing
 \centering
 \includegraphics[width=\textwidth]{fig/map.pdf}
 \vspace{-6pt}
-\caption{The same 60 users and venues, seated two ways. Each line joins a user's home to their table's venue. Random seating sends people back and forth across the Bay; Model B keeps most tables on one side and cuts the average trip from 53 to 24 minutes, raises average satisfaction $p$ from 5.0 to 6.1, raises average pair compatibility $q_{ij}$ from 0.10 to 0.87, and seats all 60 users instead of 58, all under the gender rule.}
+\caption{The same 60 users and venues, seated two ways. Each line joins a user's home to their table's venue. Random seating sends people back and forth across the Bay; Model B keeps most tables on one side and cuts the average trip from 36 to 25 minutes, raises average satisfaction $p$ from 6.2 to 6.9, raises average pair compatibility $q_{ij}$ from $-0.21$ to 0.94, and seats 59 of 60 users instead of 52, all under the gender rule.}
 \label{fig:map}
 \end{figure}
 
@@ -58,7 +59,7 @@ Behind that pitch is a real optimization problem. A good table needs three thing
 \item \textbf{Model A}, a compact MILP built with class techniques: binary assignment variables $x_{ik}$, big-$M$ linking, and the logical AND linearization for pairs of users (Section~\ref{sec:modelA}).
 \item \textbf{Model B}, a set partitioning reformulation solved by \textbf{column generation} with a certified upper bound from weak duality (Section~\ref{sec:modelB}). This is our method beyond the course.
 \item Three add-ons the group agreed on: a fairness floor, table diversity, and robustness to no-shows. The last one is only expressible exactly in Model B (Section~\ref{sec:addons}).
-\item Experiments on synthetic Bay Area data comparing random seating, a greedy heuristic, Model A, and Model B (Section~\ref{sec:results}).
+\item Experiments on Bay Area instances built from real data, comparing random seating, a greedy heuristic, Model A, and Model B (Section~\ref{sec:results}).
 \end{enumerate}
 
 \section{Setup and data}
@@ -74,7 +75,7 @@ where each match score $m\in[0,1]$ comes from a survey answer (for example $m^{\
 \begin{equation}
 c_{ik} = p_{i\,v(k)\,t(k)} - \lambda_d\, d_{i\,v(k)\,t(k)} - \lambda_\tau\, \tau_{i\,v(k)},
 \end{equation}
-with travel time $d_{ivt}$ in minutes, toll $\tau_{iv}$ in dollars, $\lambda_d=0.08$ per minute, and $\lambda_\tau=0.20$ per dollar. In words, 25 minutes of travel costs as much as a cuisine you rate 1 instead of 5, and an \$8 bridge toll costs 1.6 points.
+with travel time $d_{ivt}$ in minutes, toll $\tau_{iv}$ in dollars, $\lambda_d=0.08$ per minute, and $\lambda_\tau=0.20$ per dollar. In words, 25 minutes of travel costs as much as a cuisine you rate 1 instead of 5, and the \$8.50 bridge toll costs 1.7 points.
 
 \paragraph{Pairwise compatibility.} For two users $i\neq j$,
 \begin{equation}
@@ -85,7 +86,7 @@ where $\mathbf{h}_i\in\{0,1\}^{15}$ is user $i$'s interest vector (hiking, board
 
 \paragraph{Feasibility.} Tables have between $L=4$ and $U=6$ people, and two rules about users are hard. \emph{Availability:} user $i$ is never seated in a slot with $a_{it}=0$. \emph{Gender:} let $\ell_i\in\{\text{W},\text{M},\text{NB}\}$ be user $i$'s gender and $\Q$ the users who asked for a same-gender table. A table with a member of $\Q$ seats only that member's gender. Every other table must be mixed: if it seats $n$ people, at most $\lfloor(2n+2)/3\rfloor$ of them share a gender (3 of 4, 4 of 5, 4 of 6), so nobody is the only one of their gender at a table of six. A user in $\Q$ with too few same-gender peers stays unseated, which the penalty $M$ makes the last resort.
 
-\paragraph{Synthetic data.} Our group can run a survey later, but for now every instance comes from a generator that samples users and venues around eight Bay Area neighborhoods (five in San Francisco, three in the East Bay). Ages are roughly normal around 28; interests come from five latent ``personas'' so that compatible people actually exist; 55\% of users drive and the rest take transit. Travel time is $1.35\times$ the straight-line distance at 24 km/h by car or 17 km/h by transit, plus 6 minutes to park or walk. A trip across the bay goes through the Bay Bridge, with 5--15 extra minutes depending on the slot, and drivers heading west into San Francisco pay an \$8 toll. The generator scales the number of venues with $N$ (about $N/6$) so that capacity is tight but feasible. Appendix~\ref{app:params} lists every parameter.
+\paragraph{Data: real where we can, calibrated where we cannot.} Until our survey is in, instances are generated, but every input has a public source (Appendix~\ref{app:data}). \emph{Guests} are resampled from 59{,}946 OkCupid profiles of people within 25 miles of San Francisco \cite{okc}, the closest public stand-in for ``adults here who want to meet people'': age, gender, drinking (their bar rating), and budget come from a profile, and the interests $\mathbf{h}_i$ and favorite cuisines from keywords in a real person's essays, so tags co-occur as they do in real people; 2\% are nonbinary \cite{pew}. \emph{Homes} follow Census counts of residents aged 21--44, and the chance of driving follows local car ownership, 58\% overall as in SFMTA's travel survey \cite{acs,sfmta}. \emph{Venues} are 96 real OpenStreetMap places, weighted by the 1{,}396 restaurants, cafes, and bars mapped near each neighborhood \cite{osm}. \emph{Trips} are $1.2\times$ the straight line \cite{ballou}, at TomTom's measured speed for that hour (18.5 km/h in the city on Friday at 7pm) \cite{tomtom}, Muni's 13 km/h, or BART's 56 km/h \cite{bart}; drivers heading west pay the 2026 Bay Bridge toll of \$8.50 \cite{bata}. \emph{Show-up} $\phi_i\sim\text{Beta}(8.3,1.7)$ has mean 0.83, the median at paid events \cite{pheedloop}. Slot preferences and same-gender requests (12\%) remain assumptions.
 
 \section{Model A: a compact MILP}
 \label{sec:modelA}
@@ -135,7 +136,7 @@ where $e_g$ is table $g$'s age spread above $\bar A$. With $\lambda_g\in\{0,1\}$
 \text{s.t.}\quad & \textstyle\sum_{g\in\G} A_{ig}\,\lambda_g + u_i = 1 && \forall\, i\in\I && (\text{dual } \pi_i\ \text{free}) \notag\\
 & \textstyle\sum_{g\in\G_{vt}} \lambda_g \le R_{vt} && \forall\, (v,t) && (\text{dual } \mu_{vt}\ge 0). \notag
 \end{align}
-Every nonlinear piece of Model A (pairs, age range, gender rule) is now inside the constant $C_g$. That is the main advantage: any rule about a whole table can be checked by computing a number, not by adding variables. The catch is that $|\G|$ is enormous. With $N=60$ users, about 36 of whom are free in a typical slot, there are roughly 2.3 million possible groups of four to six people at each $(v,t)$.
+Every nonlinear piece of Model A (pairs, age range, gender rule) is now inside the constant $C_g$. That is the main advantage: any rule about a whole table can be checked by computing a number, not by adding variables. The catch is that $|\G|$ is enormous. With $N=60$ users, about 39 of whom are free in a typical slot, there are roughly 3.9 million possible groups of four to six people at each $(v,t)$.
 
 \paragraph{Column generation.} We never write down all of $\G$. We start with a few columns, then add only the ones that can help:
 \begin{enumerate}[leftmargin=*]
@@ -187,6 +188,21 @@ so an unseated user counts as value $-M$ (which also stops the solver from ``pro
 by computing the Poisson-binomial distribution of attendance with a short dynamic program and discarding any table that fails. This constraint is nonlinear in $x$, so Model A cannot express it. In Model B it costs one function call per candidate table.
 
 \input{results}
+
+{\small
+\begin{thebibliography}{99}\setlength{\itemsep}{0pt}
+\bibitem{okc} A.~Y. Kim and A.~Escobedo-Land. OkCupid profile data for introductory statistics and data science courses. \emph{J. Statistics Education} 23(2), 2015 (revised data 2021). \url{https://github.com/rudeboybert/JSE_OkCupid}
+\bibitem{acs} U.S. Census Bureau. American Community Survey 2020--2024 5-year estimates, tables B01001 and B25044, by ZIP code tabulation area. Retrieved via \url{https://censusreporter.org}.
+\bibitem{osm} OpenStreetMap contributors. Restaurants, cafes, bars and pubs within 1 km of each neighborhood center, Overpass API, December 2026. ODbL.
+\bibitem{tomtom} TomTom Traffic Index 2025: San Francisco, hourly speeds by weekday. \url{https://www.tomtom.com/traffic-index/city/san-francisco-ca/}
+\bibitem{bata} Bay Area Toll Authority. 2026 toll increase: two-axle FasTrak toll \$8.50 from January 1, 2026. \url{https://mtc.ca.gov}
+\bibitem{sfmta} SFMTA. How people traveled through San Francisco in 2021 (Travel Decision Survey), April 2022.
+\bibitem{bart} BART System Facts (35 mph average including stops); San Francisco Transit Report Card, 2018 (Muni buses average 8.2 mph).
+\bibitem{ballou} R.~H. Ballou, H.~Rahardja, and N.~Sakai. Selected country circuity factors for road travel distance estimation. \emph{Transportation Research Part A} 36(9):843--848, 2002.
+\bibitem{pheedloop} PheedLoop. Event Data Lab Report \#05: one in five registered attendees won't show up. April 2026 (1{,}070+ events).
+\bibitem{atus} U.S. Bureau of Labor Statistics. American Time Use Survey, 2025 results, released June 25, 2026.
+\bibitem{pew} Pew Research Center. About 5\% of young adults in the U.S. say their gender is different from their sex assigned at birth. June 2022.
+\end{thebibliography}}
 
 \clearpage
 \input{appendix}

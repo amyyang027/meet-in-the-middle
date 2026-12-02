@@ -73,7 +73,8 @@ def e4():
             inst = generate(60, seed, params=Params(gamma=gamma))
             b = solve_model_b(inst, certify=False)
             r = row(inst, b, gamma=gamma, seed=seed)
-            r["total_no_theta"] = b.objective - gamma * (r["min_U"] if gamma > 0 else 0)
+            theta = r["min_U"] if r["seated"] >= 1 else -inst.p.M_unseated   # an unseated user counts as -M
+            r["total_no_theta"] = b.objective - gamma * theta
             rows.append(r)
             m = metrics(inst, b)
             users += [dict(gamma=gamma, seed=seed, U=u) for u in m["U"] if np.isfinite(u)]

@@ -13,24 +13,56 @@
 Symbol & Meaning & Value in experiments \\
 \midrule
 $\I$, $N$ & users & $N\in\{12,\dots,240\}$ \\
-$\V$ & venues (restaurant, cafe, bar) & $\lceil N/6\rceil$, at least 8; 50/25/25\% by type \\
+$\V$ & venues (restaurant, cafe, bar) & $\lceil N/6\rceil$, at least 8, drawn from 96 real OpenStreetMap venues; 62/22/16\% by type \\
 $\T$ & time slots & Fri 7pm, Sat 11am, Sat 7pm \\
 $R_{vt}$ & tables venue $v$ can host in slot $t$ & 1 or 2 when open, 0 when closed \\
 $\K$, $v(k)$, $t(k)$ & candidate tables and their venue and slot & $R_{vt}$ copies of each open $(v,t)$ \\
-$a_{it}$ & 1 if user $i$ can attend slot $t$ & each slot w.p.\ 0.6, at least one \\
+$a_{it}$ & 1 if user $i$ can attend slot $t$ & w.p.\ 0.60, 0.70, 0.65 by slot, at least one \\
 $p_{ivt}$ & user-to-table satisfaction, in $[0,10]$ & $w=(3.5,3.5,1.5,1.5)$ \\
-$d_{ivt}$, $\tau_{iv}$ & travel minutes and toll dollars & see Section~\ref{sec:setup}; toll \$8 westbound \\
+$d_{ivt}$, $\tau_{iv}$ & travel minutes and toll dollars & see Section~\ref{sec:setup}; toll \$8.50 westbound \\
 $\lambda_d$, $\lambda_\tau$ & value of a minute and of a dollar & $0.08$, $0.20$ \\
 $c_{ik}$ & net value of user $i$ at table $k$ & $p-\lambda_d d-\lambda_\tau\tau$ \\
 $q_{ij}$ & pairwise compatibility & $\beta=(3.0,1.5)$; range about $[-3.2,2.9]$ \\
-$\ell_i$, $\Q$ & gender of user $i$; users who asked for a same-gender table & 48/48/4\% W/M/NB; 12\% ask \\
+$\ell_i$, $\Q$ & gender of user $i$; users who asked for a same-gender table & 38/60/2\% W/M/NB (OkCupid, Pew); 12\% ask \\
 $L$, $U$ & table size limits & 4, 6 \\
 $M$ & penalty for an unseated user & 8 \\
 $\bar A$, $\kappa$ & allowed age spread and penalty per extra year & 12 years, 0.5 \\
 $\gamma$ & weight on the fairness floor $\theta$ & $0$ unless stated \\
-$\phi_i$ & probability that user $i$ shows up & Beta$(8.5,1.5)$, clipped to $[0.55,0.99]$, mean 0.85 \\
+$\phi_i$ & probability that user $i$ shows up & Beta$(8.3,1.7)$, clipped to $[0.50,0.99]$, mean 0.83 \\
 $E$, $\alpha$ & expected-attendance floor and chance level & 4.25, 0.9 \\
 $\pi_i$, $\mu_{vt}$, $\sigma_i$ & master duals (partition, capacity, fairness) & from HiGHS \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Where the data comes from}
+\label{app:data}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.86\textwidth]{fig/data.pdf}
+\caption{Each real source next to what the generator draws (5{,}000 sampled guests). (a)~Ages of 51{,}886 OkCupid users aged 21--45 (bars) and generated guests (line). (b)~Census residents aged 21--44 by neighborhood (bars) and generated homes (dots). (c)~How often each interest tag appears in 57{,}256 OkCupid essay sets; guests inherit a real person's whole tag set. (d)~Our show-up distribution against the median paid and free event in PheedLoop's check-in data.}
+\label{fig:data}
+\end{figure}
+
+\begin{table}[h]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+Input & Source & How it enters the model \\
+\midrule
+Home neighborhood & ACS 2020--24, residents 21--44 by ZIP \cite{acs} & weights 9k (North Beach) to 40k (Berkeley) \\
+Drives or rides transit & ACS households with a car \cite{acs}; SFMTA mode share \cite{sfmta} & $P(\text{drive})$ from 40\% (North Beach) to 69\% (Temescal), 58\% overall \\
+Age, gender & OkCupid profiles \cite{okc}; Pew \cite{pew} & joint draw; mean age 30; 60\% men, 2\% nonbinary \\
+Bar rating & OkCupid ``drinks'', by sex and age band & ``socially'' (75\%) $\to$ 3 of 5 \\
+Budget $\$$--$\$\$\$$ & OkCupid income, or the median for the user's job & 39/54/7\% \\
+Interests $\mathbf{h}_i$, cuisines, cafe rating & keywords in a random OkCupid essay set & 15 tags, 8 cuisines, coffee \\
+Venues, type mix & OpenStreetMap, 1{,}396 places \cite{osm} & 96 named venues; 62/22/16\% \\
+Driving speed & TomTom Traffic Index 2025 \cite{tomtom} & city 18.5--19.9 km/h, freeway 33.6--35.3 km/h by slot \\
+Transit speed & Muni 8.2 mph, BART 35 mph \cite{bart} & 13.2 and 56 km/h, plus 10 or 20 min to reach the stop \\
+Road distance, toll & Ballou et al.\ \cite{ballou}; BATA \cite{bata} & $1.2\times$ straight line; \$8.50 westbound \\
+Show-up $\phi_i$ & PheedLoop, 1{,}070+ events \cite{pheedloop} & Beta$(8.3,1.7)$, mean 0.83 \\
+Availability $a_{it}$ & ATUS 2025 \cite{atus} & 0.70 on Saturday morning; evenings 0.60--0.65 (assumed) \\
 \bottomrule
 \end{tabularx}
 \end{table}

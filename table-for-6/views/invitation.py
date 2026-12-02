@@ -57,7 +57,7 @@ with st.container(key="wizard"):
         keep("transport", st.segmented_control("Getting there", ["Transit or walking", "Driving"],
                                                default=A["transport"], key="w_tr") or A["transport"])
         if A["transport"] == "Driving":
-            st.caption("Driving west across the Bay Bridge costs about $8. The optimizer knows.")
+            st.caption("Driving west across the Bay Bridge costs $8.50. The optimizer knows.")
     elif step == 1:
         keep("age", st.slider("Age", 21, 60, A["age"], key="w_age"))
         c1, c2 = st.columns(2, gap="large")
@@ -206,7 +206,7 @@ if prof:
         others = [g for g in d["guests"] if g["id"] != 0]
         kind = (d["cuisine"] + " " if d["cuisine"] else "") + d["venue_type"]
         shared = "".join(f"<span>{H(t)} · {n} of you</span>" for t, n in d["shared"]) or "<span>a bit of everything</span>"
-        toll = " + $8 toll" if me["toll"] > 0 else ""
+        toll = " + $8.50 toll" if me["toll"] > 0 else ""
         vname = d["venue"].split(",")[0]
         spot = prof.get("spot")
         is_fav = bool(spot) and d["v"] == inst.V - 1
@@ -242,7 +242,7 @@ if prof:
         show(f"""<div class="fullbleed band" style="height:60vh;margin-top:5rem"><div class="ph" style="background-image:url('{vp}')"></div>
 <div class="q reveal"><small>{H(d["slot"])}</small><p>See you at {H(vname)}.</p></div></div>""")
         st.markdown("<br>", unsafe_allow_html=True)
-        st.caption("Venues are real places from OpenStreetMap; the other guests are simulated. Model B chose this seat to make "
+        st.caption("Venues are real places from OpenStreetMap; the other guests are resampled from real San Francisco OkCupid profiles. Model B chose this seat to make "
                    "the whole city's evening as good as possible, not any single guest's.")
         with st.container(key="cta", horizontal=True, horizontal_alignment="center", gap="medium"):
             st.page_link("views/tonight.py", label="See every table tonight")

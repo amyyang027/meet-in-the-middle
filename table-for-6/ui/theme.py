@@ -469,5 +469,5 @@ def sechead(eyebrow, title_html, sub="", center=False, cls="sec"):
 
 def footer():
     show(f"""<div class="foot"><div class="eyebrow">Until next time</div><div class="big">See you at the table.</div>
-<div class="row"><span>Table for 6 · IEOR 240 · Fall 2026</span><span>Simulated guests · real math</span>
+<div class="row"><span>Table for 6 · IEOR 240 · Fall 2026</span><span>Real-data guests · real math</span>
 <span>Photography via <a href="https://unsplash.com" target="_blank">Unsplash</a></span></div></div>""")
