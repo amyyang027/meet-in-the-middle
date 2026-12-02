@@ -16,7 +16,7 @@ order = sorted(range(len(tables)), key=lambda k: -tables[k]["value"])
 
 show("""<div class="sec tight"><div class="sechead reveal"><div class="eyebrow">The map</div>
 <h2>Gold threads, <em>short trips</em></h2><p>Each thread joins a guest's home to their table. Few of them cross the water,
-because the bridge costs time and an $8 toll.</p></div></div>""")
+because the bridge costs time and an $8.50 toll.</p></div></div>""")
 
 f1, f2 = st.columns([1, 1], gap="large")
 with f1:

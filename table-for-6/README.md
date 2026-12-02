@@ -4,7 +4,7 @@ Seat strangers at tables of 4 to 6, and pick each table's venue (restaurant, caf
 Every survey answer (taste, interests, age, gender mix, budget) feeds a satisfaction score. Nothing is a filter.
 The optimizer maximizes total satisfaction net of travel time and Bay Bridge tolls.
 
-The website compares four methods on the same simulated crowd:
+The website compares four methods on the same generated crowd (built from real data, see docs/DATA_SOURCES.md):
 
 | Method | What it does |
 | --- | --- |
@@ -30,7 +30,7 @@ streamlit run app.py
 ## Layout
 
 - `app.py`: the website (landing, find your table, the lab, maps, table explorer, methods)
-- `t6/data.py`: synthetic Bay Area crowd generator, plus `set_user` to drop a real person into the crowd
+- `t6/data.py`: Bay Area crowd generator calibrated to real data (`t6/calib.py`, `docs/DATA_SOURCES.md`), plus `set_user` to drop a real person into the crowd
 - `t6/solve.py`: Random, Greedy, Model A and Model B
 - `t6/service.py`: runs all methods and summarizes them for the site
 - `experiments/`: the experiments and figures behind the report

@@ -479,14 +479,33 @@ class Master:
         sigma = rd[self.f0:self.f0 + N] if self.fair else np.zeros(N)
         return h.getInfo().objective_function_value, pi, mu, sigma
 
-    def solve_ip(self, time_limit=60):
+    def solve_ip(self, time_limit=60, start=None):
         h = self.h
         n = h.getNumCol()
         integ = np.array([highspy.HighsVarType.kInteger] * n)
         if self.fair:
             integ[self.theta_col] = highspy.HighsVarType.kContinuous
         h.changeColsIntegrality(n, np.arange(n, dtype=np.int32), integ)
-        h.setOptionValue("time_limit", float(time_limit))
+        # HiGHS measures time_limit on a clock that keeps running across calls on the same object,
+        # so the limit must be counted from now, not from when column generation started
+        h.setOptionValue("time_limit", float(h.getRunTime() + time_limit))
+        if start:                       # MIP start: a known feasible seating (the greedy warm start)
+            first = self.n_u + (1 if self.fair else 0)
+            x0 = np.zeros(n)
+            seated = set()
+            for key in start:
+                if key in self.keys:
+                    x0[first + self.cols.index(key)] = 1.0
+                    seated.update(key[0])
+            for i in range(self.inst.N):
+                if i not in seated:
+                    x0[i] = 1.0
+            if self.fair:
+                vals = [user_values(self.inst, *key) for key in start if key in self.keys]
+                x0[self.theta_col] = min([u.min() for u in vals] + ([-self.inst.p.M_unseated] if len(seated) < self.inst.N else []))
+            s0 = highspy.HighsSolution()
+            s0.col_value = list(x0)
+            h.setSolution(s0)
         h.run()
         x = np.array(h.getSolution().col_value)
         first = self.n_u + (1 if self.fair else 0)
@@ -505,7 +524,8 @@ def solve_model_b(inst, max_iter=200, ip_time=60, init=None, log=False, seed=0, 
     rng = np.random.default_rng(seed)
     p = inst.p
     mp = Master(inst)
-    for S, v, t in (init or solve_greedy(inst).tables):
+    start = list(init or solve_greedy(inst).tables)
+    for S, v, t in start:
         mp.add(S, v, t)
     hist = []
     UB = np.inf
@@ -562,8 +582,11 @@ def solve_model_b(inst, max_iter=200, ip_time=60, init=None, log=False, seed=0, 
             for (v2, t2) in mp.vt:
                 if (v2, t2) != (v, t) and table_ok(inst, S, v2, t2):
                     mp.add(S, v2, t2)
-    chosen, ipz = mp.solve_ip(ip_time)
+    chosen, ipz = mp.solve_ip(ip_time, start=start)
     best = evaluate(inst, chosen, "Model B (col. gen.)", 0, UB)
+    warm = evaluate(inst, start, "Model B (col. gen.)", 0, UB)
+    if warm.objective > best.objective + 1e-9:   # pool IP timed out with a worse incumbent
+        best = warm
     if dive:
         dv = dive_solution(inst, mp, rng)
         if dv is not None:
@@ -579,6 +602,7 @@ def solve_model_b(inst, max_iter=200, ip_time=60, init=None, log=False, seed=0, 
 def dive_solution(inst, mp, rng, inner_iter=8):
     """Diving heuristic: fix the most-chosen table, re-price around it, repeat until integral."""
     h = mp.h
+    h.setOptionValue("time_limit", float("inf"))   # the IP's limit would otherwise cut every LP short
     n = h.getNumCol()
     integ = np.array([highspy.HighsVarType.kContinuous] * n)
     h.changeColsIntegrality(n, np.arange(n, dtype=np.int32), integ)

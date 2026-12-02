@@ -27,6 +27,66 @@ plt.rcParams.update({
 })
 
 
+def fig_data():
+    """Where the numbers come from: each real source next to what the generator draws."""
+    from t6 import calib
+    from t6.data import draw_people, TAG_NAMES
+    rng = np.random.default_rng(7)
+    P = draw_people(5000, rng)
+    REF, GEN = "#767676", C["Model B (col. gen.)"]
+    fig, axes = plt.subplots(2, 2, figsize=(6.6, 3.9))
+    axes = axes.ravel()
+
+    ax = axes[0]
+    ages = calib.OKC_AGE
+    cnt = np.array(calib.OKC_AGE_M) + np.array(calib.OKC_AGE_F)
+    ax.bar(ages, cnt / cnt.sum(), 0.85, color=REF, alpha=0.45, lw=0)
+    g = np.bincount(P["age"].astype(int) - 21, minlength=25) / len(P["age"])
+    ax.plot(ages, g, color=GEN, lw=1.6)
+    ax.set_title("(a) Age")
+    ax.set_xlabel("age"); ax.set_yticks([])
+    
+
+    ax = axes[1]
+    names = [h[0].replace("Downtown ", "Dtn ").replace("North Beach", "N. Beach") for h in HOODS]
+    acs = np.array([h[4] for h in HOODS]); acs = acs / acs.sum()
+    side = np.array([h[3] for h in HOODS])
+    hs = [int(np.argmin(((np.array([[h[1], h[2]] for h in HOODS]) - x) ** 2).sum(1))) for x in P["home"]]
+    gen = np.bincount(hs, minlength=len(HOODS)) / len(hs)
+    y = np.arange(len(HOODS))[::-1]
+    ax.barh(y, acs, 0.7, color=REF, alpha=0.45, lw=0)
+    ax.scatter(gen, y, s=12, color=GEN, zorder=3, lw=0)
+    ax.set_yticks(y); ax.set_yticklabels(names, fontsize=6.5); ax.set_xticks([])
+    ax.set_title("(b) Where guests live")
+    ax.grid(False)
+
+    ax = axes[2]
+    codes = calib.essay_codes()
+    freq = np.array([((codes >> k) & 1).mean() for k in range(15)])
+    o = np.argsort(freq)
+    ax.barh(np.arange(15), freq[o], 0.7, color=GEN, lw=0)
+    ax.set_yticks(np.arange(15)); ax.set_yticklabels([TAG_NAMES[k] for k in o], fontsize=6.5)
+    ax.set_xlabel("share of OkCupid essays")
+    ax.set_title("(c) Interests")
+    ax.grid(axis="y", visible=False)
+
+    ax = axes[3]
+    a, b = calib.SHOW_BETA
+    x = np.linspace(0.3, 1.0, 300)
+    from math import lgamma
+    pdf = np.exp((a - 1) * np.log(x) + (b - 1) * np.log1p(-x + 1e-12) - (lgamma(a) + lgamma(b) - lgamma(a + b)))
+    ax.fill_between(x, pdf, color=GEN, alpha=0.18, lw=0); ax.plot(x, pdf, color=GEN, lw=1.6)
+    top = pdf.max()
+    ax.axvline(0.83, color=INK, lw=1); ax.axvline(0.72, color=INK2, lw=1, ls="--")
+    ax.text(0.835, top * 1.1, "paid events: 83%", fontsize=7, ha="left", color=INK)
+    ax.text(0.715, top * 1.1, "free events: 72%", fontsize=7, ha="right", color=INK2)
+    ax.set_ylim(0, top * 1.25)
+    ax.set_yticks([]); ax.set_xlabel(r"show-up probability $\phi_i$")
+    ax.set_title("(d) Show-up")
+    fig.tight_layout(w_pad=0.8)
+    fig.savefig(F / "data.pdf"); plt.close(fig)
+
+
 def fig_map():
     d = json.loads((R / "demo_map.json").read_text())
     inst = generate(60, 0)
@@ -36,7 +96,7 @@ def fig_map():
     for ax, (title, tables) in zip(axes, [("Random seating", [(list(S), v, t) for S, v, t in rnd.tables]),
                                           ("Table for 6 (Model B)", d["tables"])]):
         ax.axvspan(-122.385, -122.31, color="#eaf2fb", zorder=0, lw=0)
-        ax.text(-122.348, 37.735, "the Bay\n(\\$8 to cross west)", ha="center", va="bottom", fontsize=7.5,
+        ax.text(-122.348, 37.735, "the Bay\n(\\$8.50 to cross west)", ha="center", va="bottom", fontsize=7.5,
                 color="#3a6ea5", style="italic")
         mins = []
         for S, v, t in tables:
@@ -121,7 +181,7 @@ def fig_tradeoffs():
     fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.5))
     ax = axes[0]
     ax.plot(e3.mean_min, e3.mean_sat, marker="o", ms=5, color=C["Model B (col. gen.)"])
-    offs = {0.0: (-14, -12), 0.04: (2, -11), 0.08: (2, -11), 0.16: (-6, 6), 0.32: (5, 0)}
+    offs = {0.0: (-14, -12), 0.04: (2, -11), 0.08: (2, -11), 0.16: (6, -4), 0.32: (-10, 6)}
     for lam, r in e3.iterrows():
         ax.annotate(f"$\\lambda_d$={lam:g}", (r.mean_min, r.mean_sat), textcoords="offset points",
                     xytext=offs.get(lam, (4, 4)), fontsize=6.5, color=INK2)
@@ -156,6 +216,6 @@ def fig_tradeoffs():
 
 if __name__ == "__main__":
     import sys
-    for name in (sys.argv[1:] or ["map", "quality_scale_cg", "tradeoffs"]):
+    for name in (sys.argv[1:] or ["data", "map", "quality_scale_cg", "tradeoffs"]):
         globals()["fig_" + name]()
         print("wrote", name)
