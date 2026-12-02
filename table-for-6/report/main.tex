@@ -28,15 +28,20 @@
 \newcommand{\R}{\mathbb{R}}
 
 \title{\vspace{-1.2cm}\textbf{Table for 6}\\[2pt]
-\large Seating strangers across the Bay with integer programming and column generation}
-\author{Amy Yang \small\href{mailto:amyyang027@berkeley.edu}{\texttt{amyyang027@berkeley.edu}} \normalsize\quad\textbullet\quad Chenxi Gao \small\href{mailto:chenxi_gao@berkeley.edu}{\texttt{chenxi\_gao@berkeley.edu}} \normalsize\quad\textbullet\quad Lu Liu \small\href{mailto:lu_liu@berkeley.edu}{\texttt{lu\_liu@berkeley.edu}}\\
-\small IEOR 240, Fall 2026\\
+\large Seating strangers across the Bay with integer programming and column generation\vspace{-0.8em}}
+\author{\begin{tabular}[b]{c@{\hspace{2.2em}}c@{\hspace{2.2em}}c}
+\multicolumn{3}{c}{\small IEOR 240, Fall 2026}\\[0.35em]
+Amy Yang & Chenxi Gao & Lu Liu\\
+\small\href{mailto:amyyang027@berkeley.edu}{\texttt{amyyang027@berkeley.edu}} &
+\small\href{mailto:chenxi_gao@berkeley.edu}{\texttt{chenxi\_gao@berkeley.edu}} &
+\small\href{mailto:lu_liu@berkeley.edu}{\texttt{lu\_liu@berkeley.edu}}
+\end{tabular}\\[0.5em]
 \small Video: \href{https://example.com}{[video link]} \quad\textbullet\quad Code: \href{https://github.com/amyyang027/meet-in-the-middle/tree/claude/project-thread-34l67c/table-for-6}{\texttt{github.com/amyyang027/meet-in-the-middle}} \quad\textbullet\quad Demo: \href{https://tablefor6.streamlit.app}{\texttt{tablefor6.streamlit.app}}}
 \date{}
 
 \begin{document}
 \maketitle
-\vspace{-1.0cm}
+\vspace{-1.2cm}
 
 \section{The problem: a city full of strangers}
 \label{sec:intro}
@@ -121,7 +126,7 @@ Constraint~\eqref{eq:size} is the big-$M$ linking pattern from lecture with $M=U
 
 \paragraph{Why Model A does not scale.} Model A is correct, but it is large and has a weak LP relaxation. With $N$ users and $|\K|$ tables there are $O(N^2|\K|)$ pair variables. At $N=60$ and $|\K|\approx 40$, that is about 70{,}000 $y_{ijk}$. Worse, the LP relaxation can set every $x_{ik}=1/|\K|$ and every $y_{ijk}$ to the same small fraction, so the bounds that branch and bound relies on are far from the truth. Branch and bound then has to work hard just to prove what it already found.
 
-\section{Model B: choose whole tables with column generation}
+\section{Model B: choose whole tables with column generation\vspace{-0.8em}}
 \label{sec:modelB}
 
 \paragraph{Set partitioning reformulation.} Instead of seating people one at a time, choose whole tables. A \emph{column} $g$ is one complete table: a member set $S_g\subseteq\I$ with $L\le|S_g|\le U$ that obeys the gender rule, a venue $v_g$, and a slot $t_g$ that every member can attend. Let $\G$ be the set of all such tables, and $\G_{vt}\subseteq\G$ the tables at $(v,t)$. Each member's value at table $g$ splits the pair terms evenly,
