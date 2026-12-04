@@ -24,7 +24,7 @@ streamlit run app.py
 ## Deploy for free on Streamlit Community Cloud
 
 1. Go to share.streamlit.io and sign in with GitHub.
-2. Create an app from `amyyang027/meet-in-the-middle`, branch `main`, main file path `table-for-6/app.py`.
+2. Create an app from this GitHub repository, main file path `table-for-6/app.py`.
 3. Deploy. Streamlit reads `table-for-6/requirements.txt` and `table-for-6/.streamlit/config.toml` automatically.
 
 ## Layout
